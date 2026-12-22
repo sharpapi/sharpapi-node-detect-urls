@@ -1,4 +1,14 @@
-const { SharpApiCoreService, SharpApiJobTypeEnum } = require('@sharpapi/sharpapi-node-core');
+const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
+const { name, version } = require('../package.json');
+
+const SUNSET_DATE = '2027-06-16';
+let deprecationWarned = false;
+
+function warnDeprecated() {
+  if (deprecationWarned) return;
+  deprecationWarned = true;
+  console.warn(`[${name}] This SharpAPI endpoint is deprecated and stops working on ${SUNSET_DATE}.`);
+}
 
 /**
  * Service for detecting URLs in text using SharpAPI.com
@@ -10,7 +20,7 @@ class SharpApiDetectUrlsService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-detect-urls/1.0.1');
+    super(apiKey, apiBaseUrl, `${name}/${version}`);
   }
 
   /**
@@ -19,10 +29,12 @@ class SharpApiDetectUrlsService extends SharpApiCoreService {
    *
    * @param {string} text
    * @returns {Promise<string>} - The status URL.
+   * @deprecated The endpoint stops working on 2027-06-16.
    */
   async detectUrls(text) {
+    warnDeprecated();
     const data = { content: text };
-    const response = await this.makeRequest('POST', SharpApiJobTypeEnum.CONTENT_DETECT_URLS.url, data);
+    const response = await this.makeRequest('POST', '/content/detect_urls', data);
     return this.parseStatusUrl(response);
   }
 }
